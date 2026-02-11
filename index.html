@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine</title>
+
+<!-- LINKED CSS FILE -->
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<audio autoplay loop>
+    <source src="fitterkarma - Kalapastangan (Lyrics).mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+    <h1>Will you be my Valentines, Hazel Ann V. Nonato?</h1>
+
+    <div class="buttons">
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confetti"></canvas>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+
+let yesSize = 20;
+let noSize = 20;
+
+const messages = [
+    "But I love you so much 💕",
+    "I'll buy you Potato Corner and Sushi 🍣",
+    "Pretty please? 🥺",
+    "You’re my favorite person!",
+    "Say yes already 😆",
+    "I’ll treat you forever!",
+    "You can’t resist this charm"
+];
+
+// MOVING NO BUTTON
+function moveNoButton() {
+    const padding = 20;
+    const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+    const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("click", () => {
+    yesSize += 8;
+    noSize -= 2;
+
+    yesBtn.style.fontSize = yesSize + "px";
+    noBtn.style.fontSize = Math.max(noSize, 6) + "px";
+
+    const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+    message.textContent = randomMsg;
+
+    moveNoButton();
+});
+
+// CONFETTI
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confettiPieces = [];
+
+function createConfetti() {
+    for (let i = 0; i < 150; i++) {
+        confettiPieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 6 + 2,
+            d: Math.random() * 50
+        });
+    }
+}
+
+function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiPieces.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = Math.random() > 0.5 ? "orange" : "white";
+        ctx.fill();
+    });
+    updateConfetti();
+}
+
+let angle = 0;
+function updateConfetti() {
+    angle += 0.01;
+    confettiPieces.forEach(p => {
+        p.y += Math.cos(angle + p.d) + 1;
+        p.x += Math.sin(angle);
+
+        if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+        }
+    });
+}
+
+function animateConfetti() {
+    drawConfetti();
+    requestAnimationFrame(animateConfetti);
+}
+
+yesBtn.addEventListener("click", () => {
+    message.textContent = "YAY!!! ❤️";
+    createConfetti();
+    animateConfetti();
+});
+
+// FLOATING HEARTS
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+
+    const colors = ["white", "orange"];
+    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+    heart.textContent = "❤";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 300);
+
+// MOBILE RESIZE FIX
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
+
